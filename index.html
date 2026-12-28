@@ -1,861 +1,234 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng điều hành FB Auto - Giá Kệ</title>
-    <!-- Tải Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tải Font Inter hỗ trợ tiếng Việt sắc nét -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        rackBlue: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            600: '#1d4ed8',
-                            700: '#1e40af',
-                            800: '#1e3a8a',
-                            900: '#0f2557',
-                        },
-                        rackOrange: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            500: '#f97316',
-                            600: '#ea580c',
-                            700: '#c2410c',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Tùy chỉnh thanh cuộn gọn gàng */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        .tab-active {
-            border-bottom: 3px solid #ea580c;
-            color: #0f2557;
-            font-weight: 700;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FB Auto - Giá Kệ Level 2</title>
+  <style>
+    :root { --blue: #0f2b5b; --orange: #f97316; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header { background: var(--blue); color: #fff; padding: 16px; border-bottom: 4px solid var(--orange); }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 12px; }
+    .btn-run { width: 100%; background: var(--orange); color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab { padding: 10px 6px; border: none; border-radius: 8px; background: #e2e8f0; color: var(--blue); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .tab.active { background: var(--blue); color: #fff; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--blue); }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; }
+    input, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+    textarea { min-height: 70px; resize: vertical; }
+    .btn { background: var(--blue); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; width: 100%; }
+    .btn-outline { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+    .btn-small { padding: 6px 10px; font-size: 12px; margin-top: 6px; width: auto; }
+    .tpl-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    .status { padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .status.ok { display: block; background: #dcfce7; color: #166534; }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
+    .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .hidden { display: none; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body>
+  <header>
+    <h1>Bảng điều hành FB Auto - Giá Kệ</h1>
+    <p>Đồng bộ config.json · Phân tích hiệu quả · GitHub Actions</p>
+  </header>
 
-    <!-- Thông báo nổi (Toast) thay thế alert() -->
-    <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 max-w-sm w-full px-4">
-        <div id="toastInner" class="rounded-xl shadow-lg px-4 py-3 text-sm font-medium flex items-center gap-3 border">
-            <span id="toastIcon"></span>
-            <span id="toastMessage" class="flex-1"></span>
-        </div>
+  <div class="container">
+    <button class="btn-run" onclick="triggerWorkflow('auto_post.yml')">▶ Chạy đăng bài ngay (4 Fanpage)</button>
+    <div id="statusBox" class="status"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab(0)">1. Quản lý bài</button>
+      <button class="tab" onclick="showTab(1)">2. Báo cáo</button>
+      <button class="tab" onclick="showTab(2)">3. Cài đặt</button>
     </div>
 
-    <!-- Header -->
-    <header class="bg-rackBlue-900 text-white shadow-md sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rackOrange-500 flex items-center justify-center shadow-inner shrink-0">
-                    <!-- Icon kệ sắt tối giản -->
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5v14M20 5v14M4 7h16M4 12h16M4 17h16" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold leading-tight">Bảng điều hành FB Auto - Giá Kệ</h1>
-                    <p class="text-xs text-blue-200">Quản lý 4 Fanpage · Nội dung tối giản · Đồng bộ GitHub Actions</p>
-                </div>
-            </div>
-
-            <button id="btnTriggerRun" onclick="triggerGitHubWorkflow()"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-rackOrange-500 hover:bg-rackOrange-600 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl shadow-md transition-all cursor-pointer text-sm">
-                <svg id="runIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span id="runBtnText">Chạy đăng bài ngay (GitHub Actions)</span>
-            </button>
-        </div>
-
-        <!-- Thanh điều hướng Tab -->
-        <nav class="bg-white text-slate-600 border-b border-slate-200">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar">
-                <button onclick="switchTab('pages')" id="tabBtn-pages" class="tab-active px-4 py-3 text-sm whitespace-nowrap transition-colors flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                    </svg>
-                    <span>1. Quản lý 4 Fanpage</span>
-                </button>
-                <button onclick="switchTab('export')" id="tabBtn-export" class="px-4 py-3 text-sm font-medium whitespace-nowrap hover:text-rackBlue-900 transition-colors flex items-center gap-2 border-b-[3px] border-transparent">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                    </svg>
-                    <span>2. Xuất code main.py</span>
-                </button>
-                <button onclick="switchTab('settings')" id="tabBtn-settings" class="px-4 py-3 text-sm font-medium whitespace-nowrap hover:text-rackBlue-900 transition-colors flex items-center gap-2 border-b-[3px] border-transparent">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>3. Cài đặt kết nối GitHub</span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <!-- Nội dung chính -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-
-        <!-- Banner trạng thái chạy Workflow (nếu có) -->
-        <div id="statusBanner" class="hidden mb-6 rounded-xl border p-4 text-sm flex items-start gap-3">
-            <div id="statusBannerIcon" class="shrink-0 mt-0.5"></div>
-            <div class="flex-1">
-                <p id="statusBannerTitle" class="font-bold"></p>
-                <p id="statusBannerDesc" class="mt-0.5 opacity-90"></p>
-            </div>
-            <button onclick="document.getElementById('statusBanner').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
-        </div>
-
-        <!-- TAB 1: QUẢN LÝ 4 FANPAGE -->
-        <section id="tab-pages" class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                <div>
-                    <h2 class="text-base font-bold text-rackBlue-900">Danh sách 4 Fanpage độc lập</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Mọi chỉnh sửa mẫu bài viết đều được tự động lưu vào trình duyệt (localStorage). Dùng nút copy prompt để tự tạo ảnh kệ sắt bằng gói Gemini Plus cá nhân.</p>
-                </div>
-                <button onclick="resetDefaultPages()" class="self-start sm:self-center text-xs font-medium text-slate-500 hover:text-rackOrange-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-rackOrange-300 transition-colors cursor-pointer">
-                    Khôi phục mặc định
-                </button>
-            </div>
-
-            <!-- Grid chứa 4 thẻ Fanpage -->
-            <div id="pagesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- Render bằng JavaScript -->
-            </div>
-        </section>
-
-        <!-- TAB 2: XUẤT CODE MAIN.PY -->
-        <section id="tab-export" class="hidden space-y-4">
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base font-bold text-rackBlue-900">Mã nguồn Python <span class="font-mono text-rackOrange-600">main.py</span> tự động</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Được tạo trực tiếp từ 4 Fanpage và các mẫu nội dung bạn đang chỉnh sửa ở Tab 1. Bot tự quét ảnh theo từng thư mục riêng của từng Page.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="copyMainPy()" class="inline-flex items-center gap-2 bg-rackBlue-800 hover:bg-rackBlue-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                        Copy toàn bộ code main.py
-                    </button>
-                    <button onclick="downloadMainPy()" class="inline-flex items-center gap-2 bg-rackOrange-500 hover:bg-rackOrange-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        Tải file main.py về máy
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 rounded-2xl shadow-md overflow-hidden border border-slate-800">
-                <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800 border-b border-slate-700 text-xs text-slate-300">
-                    <span class="font-mono flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rackOrange-500"></span>
-                        main.py
-                    </span>
-                    <span class="text-slate-400">Python 3.11+ · Không cần API trả phí</span>
-                </div>
-                <pre id="codePreview" class="p-4 text-xs sm:text-sm font-mono text-blue-100 overflow-x-auto leading-relaxed max-h-[600px]"></pre>
-            </div>
-        </section>
-
-        <!-- TAB 3: CÀI ĐẶT KẾT NỐI GITHUB -->
-        <section id="tab-settings" class="hidden max-w-2xl mx-auto">
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-                <div class="border-b border-slate-100 pb-4">
-                    <h2 class="text-base font-bold text-rackBlue-900">Cài đặt kết nối GitHub Actions</h2>
-                    <p class="text-xs text-slate-500 mt-1">Cấu hình thông tin repository để nút <strong>"Chạy đăng bài ngay"</strong> có thể kích hoạt trực tiếp workflow trên GitHub.</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Repo Owner (Tên tài khoản)</label>
-                        <input type="text" id="ghOwner" value="datdz2k828-dotcom"
-                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-rackBlue-600 focus:ring-2 focus:ring-rackBlue-100 outline-none transition-all font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Repo Name (Tên kho mã nguồn)</label>
-                        <input type="text" id="ghRepo" value="fb-auto-system"
-                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-rackBlue-600 focus:ring-2 focus:ring-rackBlue-100 outline-none transition-all font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Workflow File</label>
-                        <input type="text" id="ghWorkflow" value="auto_post.yml"
-                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-rackBlue-600 focus:ring-2 focus:ring-rackBlue-100 outline-none transition-all font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Branch (Nhánh)</label>
-                        <input type="text" id="ghBranch" value="main"
-                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-rackBlue-600 focus:ring-2 focus:ring-rackBlue-100 outline-none transition-all font-mono">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">GitHub Personal Access Token (PAT)</label>
-                    <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-rackBlue-600 focus:ring-2 focus:ring-rackBlue-100 outline-none transition-all font-mono">
-                    <div class="mt-2 bg-rackOrange-50 border border-rackOrange-100 rounded-xl p-3 text-xs text-rackOrange-700 flex items-start gap-2">
-                        <svg class="w-4 h-4 shrink-0 mt-0.5 text-rackOrange-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
-                        <p><strong>Bảo mật:</strong> Token này <strong>chỉ lưu cục bộ trong localStorage trên trình duyệt của bạn</strong>, tuyệt đối không gửi lên bất kỳ máy chủ trung gian nào khác ngoài API chính thức của GitHub. Cần cấp quyền <code class="font-mono bg-white px-1 rounded">repo</code> và <code class="font-mono bg-white px-1 rounded">workflow</code>.</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2 pt-2">
-                    <button onclick="saveGitHubSettings()" class="flex-1 bg-rackBlue-800 hover:bg-rackBlue-900 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors cursor-pointer shadow-sm">
-                        Lưu cài đặt kết nối
-                    </button>
-                    <button onclick="clearGitHubToken()" class="sm:w-auto bg-white hover:bg-red-50 text-red-600 border border-red-200 font-medium py-2.5 px-4 rounded-xl text-sm transition-colors cursor-pointer">
-                        Xóa Token
-                    </button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        Hệ thống điều hành nội bộ · Dữ liệu lưu trực tiếp trên trình duyệt · Tông màu chuẩn Kệ sắt Xanh dương - Cam
-    </footer>
-
-    <!-- Modal Sửa/Thêm mẫu bài viết (thay thế prompt/alert) -->
-    <div id="templateModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
-            <div class="bg-rackBlue-900 text-white px-5 py-3.5 flex items-center justify-between">
-                <h3 id="modalTitle" class="font-bold text-sm sm:text-base">Thêm mẫu bài viết mới</h3>
-                <button onclick="closeTemplateModal()" class="text-blue-200 hover:text-white p-1 text-lg leading-none cursor-pointer">✕</button>
-            </div>
-            <div class="p-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Page áp dụng:</label>
-                    <p id="modalPageName" class="text-sm font-bold text-rackBlue-900"></p>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nội dung bài viết (tối giản, ngắn gọn):</label>
-                    <textarea id="modalTemplateText" rows="6"
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-rackOrange-500 focus:ring-2 focus:ring-rackOrange-100 outline-none transition-all resize-y"
-                        placeholder="Nhập nội dung bài viết..."></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button onclick="closeTemplateModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-                        Hủy
-                    </button>
-                    <button onclick="saveTemplateFromModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-rackOrange-500 hover:bg-rackOrange-600 text-white shadow-sm transition-colors cursor-pointer">
-                        Lưu mẫu bài
-                    </button>
-                </div>
-            </div>
-        </div>
+    <!-- TAB 1: QUẢN LÝ BÀI & ĐỒNG BỘ CONFIG.JSON -->
+    <div id="tab0">
+      <div class="card">
+        <button class="btn btn-outline" onclick="loadConfigFromGitHub()">↻ Tải cấu hình mới nhất từ GitHub</button>
+        <div id="pagesContainer" style="margin-top:12px;"></div>
+        <button class="btn" onclick="saveConfigToGitHub()">💾 Lưu & Đồng bộ lên config.json</button>
+      </div>
     </div>
 
-    <script>
-        // ==========================================
-        // DỮ LIỆU MẶC ĐỊNH CỦA 4 FANPAGE
-        // ==========================================
-        const DEFAULT_PAGES = [
-            {
-                id: 'tien_dat',
-                name: 'Giá kệ Tiến Đạt',
-                folder: 'images/tien_dat',
-                badge: 'Bảo hành & Giá xưởng',
-                prompt: 'Real candid smartphone photo of blue upright and orange beam slotted steel shelving units installed inside a clean small Vietnamese warehouse room. Multi-tier racks neatly organized with brown cardboard boxes and sealed packages. White painted walls, tiled floor, bright fluorescent ceiling lights. Natural authentic perspective, slight smartphone camera lens grain, no text, no watermark, no logos, aspect ratio 3:4.',
-                templates: [
-                    'BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1 | V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn | Freeship HN, ĐN, HCM | lh zl : 0968771280',
-                    'GIÁ KỆ TIẾN ĐẠT - BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1\nV lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn\nGiá gốc tại xưởng\nlh zl : 0968771280'
-                ]
-            },
-            {
-                id: 'kho_ke_sat',
-                name: 'KHO KỆ SẮT',
-                folder: 'images/kho_ke_sat',
-                badge: 'Sẵn kho giao ngay',
-                prompt: 'Real smartphone photo of long parallel rows of newly assembled heavy-duty medium-load steel warehouse racks (blue vertical frames and bright orange horizontal beams) on a grey concrete floor inside a large Vietnamese factory warehouse. Corrugated metal roof, natural daylight coming from high windows, a few cardboard boxes stacked neatly on the side, authentic candid industrial installation photo, no text, no logo, no people, aspect ratio 3:4.',
-                templates: [
-                    'BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1 | V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn | Freeship HN, ĐN, HCM | lh zl : 0968771280',
-                    'SẴN KHO SỐ LƯỢNG LỚN - GIAO NGAY\nKệ V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn\nBẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1\nlh zl : 0968771280'
-                ]
-            },
-            {
-                id: 'toan_quoc',
-                name: 'Giá Kệ Toàn Quốc',
-                folder: 'images/toan_quoc',
-                badge: 'Freeship HN - ĐN - HCM',
-                prompt: 'Real wide-angle smartphone photograph looking down an aisle of tall heavy-duty industrial pallet racking in a busy Vietnamese logistics warehouse. Dark blue steel uprights and bright orange beams loaded with wooden pallets and wrapped cartons. Smooth concrete floor, overhead industrial LED lights, authentic real-life photography, no text, no watermark, no logos, aspect ratio 3:4.',
-                templates: [
-                    'BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1 | V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn | Freeship HN, ĐN, HCM | lh zl : 0968771280',
-                    'MIỄN PHÍ GIAO HÀNG HÀ NỘI - ĐÀ NẴNG - TP.HCM\nV lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn\nBẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1\nlh zl : 0968771280'
-                ]
-            },
-            {
-                id: 'hb',
-                name: 'Xưởng Giá Kệ HB Hà Nội - Hồ Chí Minh',
-                folder: 'images/hb',
-                badge: 'Sản xuất trực tiếp',
-                prompt: 'Real smartphone photo taken right after completing an installation of blue and orange steel storage racks lined up along a white brick wall in a Vietnamese workshop. Wooden or blue steel decking shelves, some plastic wrapping straps and cardboard scraps lightly scattered on the concrete floor showing authentic just-installed atmosphere. Natural indoor fluorescent lighting, realistic candid shot, no text, no logo, aspect ratio 3:4.',
-                templates: [
-                    'BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1 | V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn | Freeship HN, ĐN, HCM | lh zl : 0968771280',
-                    'XƯỞNG HB - LẮP ĐẶT TẬN NƠI HN & TP.HCM\nV lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn\nBẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1\nlh zl : 0968771280'
-                ]
-            }
-        ];
+    <!-- TAB 2: BÁO CÁO HIỆU QUẢ -->
+    <div id="tab1" class="hidden">
+      <div class="card">
+        <h3>📊 Phân tích hiệu quả bài đăng</h3>
+        <button class="btn btn-outline btn-small" onclick="loadStatsFromGitHub()">↻ Tải báo cáo mới</button>
+        <button class="btn btn-small" onclick="triggerWorkflow('analytics.yml')" style="background:var(--orange)">⚡ Chạy phân tích ngay</button>
+        <div id="statsContent" style="margin-top:12px; font-size:13px;">Chưa tải dữ liệu. Bấm "Tải báo cáo mới".</div>
+      </div>
+    </div>
 
-        const STORAGE_KEY_PAGES = 'fb_auto_pages_data_v1';
-        const STORAGE_KEY_GH = 'fb_auto_github_settings_v1';
+    <!-- TAB 3: CÀI ĐẶT GITHUB -->
+    <div id="tab2" class="hidden">
+      <div class="card">
+        <h3>Cài đặt kết nối GitHub Actions</h3>
+        <label>Repo Owner (Tên tài khoản)</label>
+        <input id="owner" value="datdz2k828-dotcom" />
+        <label>Repo Name (Kho mã nguồn)</label>
+        <input id="repo" value="fb-auto-system" />
+        <label>Branch (Nhánh)</label>
+        <input id="branch" value="main" />
+        <label>GitHub Personal Access Token (PAT)</label>
+        <input id="token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxx" />
+        <button class="btn" onclick="saveSettings()">Lưu cài đặt kết nối</button>
+      </div>
+    </div>
+  </div>
 
-        let pagesData = [];
-        let activeModalPageIndex = null;
-        let activeModalTemplateIndex = null; // null = thêm mới, số = sửa
+  <script>
+    let configData = { pages: [] };
+    let configSha = "";
 
-        // ==========================================
-        // KHỞI TẠO & LƯU TRỮ LOCALSTORAGE
-        // ==========================================
-        function loadPagesData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_PAGES);
-                if (raw) {
-                    pagesData = JSON.parse(raw);
-                    return;
-                }
-            } catch (e) {
-                console.error('Lỗi đọc dữ liệu Fanpage:', e);
-            }
-            pagesData = JSON.parse(JSON.stringify(DEFAULT_PAGES));
-        }
+    function showStatus(msg, isErr = false) {
+      const box = document.getElementById("statusBox");
+      box.className = "status " + (isErr ? "err" : "ok");
+      box.textContent = msg;
+    }
 
-        function savePagesData() {
-            try {
-                localStorage.setItem(STORAGE_KEY_PAGES, JSON.stringify(pagesData));
-            } catch (e) {
-                showToast('Không thể lưu dữ liệu vào trình duyệt.', 'error');
-            }
-            renderCodePreview();
-        }
+    function showTab(i) {
+      [0,1,2].forEach(idx => {
+        document.getElementById("tab" + idx).classList.toggle("hidden", idx !== i);
+        document.querySelectorAll(".tab")[idx].classList.toggle("active", idx === i);
+      });
+      if (i === 1) loadStatsFromGitHub();
+    }
 
-        function resetDefaultPages() {
-            pagesData = JSON.parse(JSON.stringify(DEFAULT_PAGES));
-            savePagesData();
-            renderPages();
-            showToast('Đã khôi phục 4 Fanpage về mẫu mặc định.', 'success');
-        }
+    function getCfg() {
+      return {
+        owner: localStorage.getItem("gh_owner") || "datdz2k828-dotcom",
+        repo: localStorage.getItem("gh_repo") || "fb-auto-system",
+        branch: localStorage.getItem("gh_branch") || "main",
+        token: localStorage.getItem("gh_token") || ""
+      };
+    }
 
-        function loadGitHubSettings() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_GH);
-                if (raw) {
-                    const cfg = JSON.parse(raw);
-                    document.getElementById('ghOwner').value = cfg.owner || 'datdz2k828-dotcom';
-                    document.getElementById('ghRepo').value = cfg.repo || 'fb-auto-system';
-                    document.getElementById('ghWorkflow').value = cfg.workflow || 'auto_post.yml';
-                    document.getElementById('ghBranch').value = cfg.branch || 'main';
-                    document.getElementById('ghToken').value = cfg.token || '';
-                }
-            } catch (e) {
-                console.error('Lỗi đọc cài đặt GitHub:', e);
-            }
-        }
+    function saveSettings() {
+      localStorage.setItem("gh_owner", document.getElementById("owner").value.trim());
+      localStorage.setItem("gh_repo", document.getElementById("repo").value.trim());
+      localStorage.setItem("gh_branch", document.getElementById("branch").value.trim());
+      localStorage.setItem("gh_token", document.getElementById("token").value.trim());
+      showStatus("Đã lưu cài đặt GitHub thành công!");
+      loadConfigFromGitHub();
+    }
 
-        function saveGitHubSettings() {
-            const cfg = {
-                owner: document.getElementById('ghOwner').value.trim(),
-                repo: document.getElementById('ghRepo').value.trim(),
-                workflow: document.getElementById('ghWorkflow').value.trim(),
-                branch: document.getElementById('ghBranch').value.trim(),
-                token: document.getElementById('ghToken').value.trim(),
-            };
-            if (!cfg.owner || !cfg.repo || !cfg.workflow || !cfg.branch) {
-                showToast('Vui lòng điền đầy đủ thông tin Repository và Workflow.', 'error');
-                return;
-            }
-            localStorage.setItem(STORAGE_KEY_GH, JSON.stringify(cfg));
-            showToast('Đã lưu cài đặt kết nối GitHub vào trình duyệt!', 'success');
-        }
+    async function triggerWorkflow(file) {
+      const c = getCfg();
+      if (!c.token) return showStatus("Vui lòng nhập GitHub Token ở Tab 3!", true);
+      const url = `https://api.github.com/repos/${c.owner}/${c.repo}/actions/workflows/${file}/dispatches`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${c.token}`, Accept: "application/vnd.github+json" },
+        body: JSON.stringify({ ref: c.branch })
+      });
+      if (res.status === 204) showStatus(`Đã kích hoạt ${file} thành công! Chờ 30-60 giây để hoàn tất.`);
+      else showStatus(`Lỗi kích hoạt (${res.status}). Kiểm tra lại Token hoặc tên file.`, true);
+    }
 
-        function clearGitHubToken() {
-            document.getElementById('ghToken').value = '';
-            const cfg = {
-                owner: document.getElementById('ghOwner').value.trim(),
-                repo: document.getElementById('ghRepo').value.trim(),
-                workflow: document.getElementById('ghWorkflow').value.trim(),
-                branch: document.getElementById('ghBranch').value.trim(),
-                token: '',
-            };
-            localStorage.setItem(STORAGE_KEY_GH, JSON.stringify(cfg));
-            showToast('Đã xóa GitHub Token khỏi trình duyệt.', 'info');
-        }
+    function decodeBase64(b64) {
+      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
+    }
+    function encodeBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
 
-        // ==========================================
-        // CHUYỂN TAB
-        // ==========================================
-        function switchTab(tabName) {
-            ['pages', 'export', 'settings'].forEach(name => {
-                document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== tabName);
-                const btn = document.getElementById(`tabBtn-${name}`);
-                if (name === tabName) {
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('border-transparent');
-                } else {
-                    btn.classList.remove('tab-active');
-                    btn.classList.add('border-transparent');
-                }
-            });
-            if (tabName === 'export') {
-                renderCodePreview();
-            }
-        }
+    async function loadConfigFromGitHub() {
+      const c = getCfg();
+      if (!c.token) return;
+      const url = `https://api.github.com/repos/${c.owner}/${c.repo}/contents/config.json?ref=${c.branch}`;
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${c.token}` } });
+      if (!res.ok) return showStatus("Không tải được config.json (kiểm tra kho fb-auto-system).", true);
+      const data = await res.json();
+      configSha = data.sha;
+      configData = JSON.parse(decodeBase64(data.content));
+      renderPages();
+      showStatus("Đã tải cấu hình mới nhất từ config.json!");
+    }
 
-        // ==========================================
-        // RENDER GIAO DIỆN 4 FANPAGE (TAB 1)
-        // ==========================================
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function renderPages() {
-            const grid = document.getElementById('pagesGrid');
-            grid.innerHTML = pagesData.map((page, pIdx) => `
-                <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <!-- Đầu thẻ Page -->
-                    <div class="bg-gradient-to-r from-rackBlue-900 to-rackBlue-700 text-white px-5 py-4 flex flex-col gap-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h3 class="font-bold text-base leading-snug">${escapeHtml(page.name)}</h3>
-                                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                                    <span class="bg-white/15 px-2.5 py-0.5 rounded-full font-mono text-blue-100 flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5 text-rackOrange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                                        </svg>
-                                        ${escapeHtml(page.folder)}
-                                    </span>
-                                    <span class="bg-rackOrange-500/90 text-white px-2.5 py-0.5 rounded-full font-medium">${escapeHtml(page.badge)}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Thân thẻ: Danh sách mẫu bài viết -->
-                    <div class="p-4 sm:p-5 flex-1 flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Mẫu bài viết (${page.templates.length})</h4>
-                            <button onclick="openAddTemplateModal(${pIdx})"
-                                class="text-xs font-semibold text-rackBlue-700 hover:text-rackBlue-900 bg-rackBlue-50 hover:bg-rackBlue-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1">
-                                + Thêm mẫu
-                            </button>
-                        </div>
-
-                        <div class="space-y-2.5 flex-1">
-                            ${page.templates.length === 0 ? `
-                                <p class="text-xs text-slate-400 italic py-4 text-center border border-dashed border-slate-200 rounded-xl">Chưa có mẫu bài nào. Bấm "+ Thêm mẫu" để tạo.</p>
-                            ` : page.templates.map((tpl, tIdx) => `
-                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 group hover:border-rackBlue-300 transition-colors">
-                                    <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(tpl)}</p>
-                                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-end gap-2">
-                                        <button onclick="openEditTemplateModal(${pIdx}, ${tIdx})"
-                                            class="text-xs font-medium text-rackBlue-700 hover:underline px-2 py-1 rounded cursor-pointer">
-                                            Sửa
-                                        </button>
-                                        <button onclick="deleteTemplate(${pIdx}, ${tIdx})"
-                                            class="text-xs font-medium text-red-600 hover:underline px-2 py-1 rounded cursor-pointer">
-                                            Xóa
-                                        </button>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-
-                        <!-- Chân thẻ: Nút copy Prompt Gemini Plus -->
-                        <div class="pt-3 border-t border-slate-100">
-                            <button onclick="copyPrompt(${pIdx})"
-                                class="w-full inline-flex items-center justify-center gap-2 bg-rackOrange-50 hover:bg-rackOrange-100 text-rackOrange-700 border border-rackOrange-200 font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                </svg>
-                                Copy Prompt tạo ảnh Gemini Plus
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
-        }
-
-        // ==========================================
-        // THÊM / SỬA / XÓA MẪU BÀI VIẾT
-        // ==========================================
-        function openAddTemplateModal(pIdx) {
-            activeModalPageIndex = pIdx;
-            activeModalTemplateIndex = null;
-            document.getElementById('modalTitle').textContent = 'Thêm mẫu bài viết mới';
-            document.getElementById('modalPageName').textContent = pagesData[pIdx].name;
-            document.getElementById('modalTemplateText').value = '';
-            document.getElementById('templateModal').classList.remove('hidden');
-            document.getElementById('modalTemplateText').focus();
-        }
-
-        function openEditTemplateModal(pIdx, tIdx) {
-            activeModalPageIndex = pIdx;
-            activeModalTemplateIndex = tIdx;
-            document.getElementById('modalTitle').textContent = 'Chỉnh sửa mẫu bài viết';
-            document.getElementById('modalPageName').textContent = pagesData[pIdx].name;
-            document.getElementById('modalTemplateText').value = pagesData[pIdx].templates[tIdx];
-            document.getElementById('templateModal').classList.remove('hidden');
-            document.getElementById('modalTemplateText').focus();
-        }
-
-        function closeTemplateModal() {
-            document.getElementById('templateModal').classList.add('hidden');
-        }
-
-        function saveTemplateFromModal() {
-            const text = document.getElementById('modalTemplateText').value.trim();
-            if (!text) {
-                showToast('Vui lòng nhập nội dung mẫu bài viết.', 'error');
-                return;
-            }
-            if (activeModalTemplateIndex === null) {
-                pagesData[activeModalPageIndex].templates.push(text);
-                showToast('Đã thêm mẫu bài mới.', 'success');
-            } else {
-                pagesData[activeModalPageIndex].templates[activeModalTemplateIndex] = text;
-                showToast('Đã cập nhật mẫu bài.', 'success');
-            }
-            savePagesData();
-            renderPages();
-            closeTemplateModal();
-        }
-
-        function deleteTemplate(pIdx, tIdx) {
-            pagesData[pIdx].templates.splice(tIdx, 1);
-            savePagesData();
-            renderPages();
-            showToast('Đã xóa mẫu bài viết.', 'info');
-        }
-
-        // ==========================================
-        // COPY CLIPBOARD AN TOÀN (execCommand)
-        // ==========================================
-        function copyTextToClipboard(text, successMsg) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg, 'success');
-            } catch (e) {
-                showToast('Không thể copy tự động. Vui lòng copy thủ công.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        function copyPrompt(pIdx) {
-            const page = pagesData[pIdx];
-            copyTextToClipboard(page.prompt, `Đã copy prompt tạo ảnh cho "${page.name}"!`);
-        }
-
-        // ==========================================
-        // SINH CODE PYTHON main.py (TAB 2)
-        // ==========================================
-        function generateMainPyCode() {
-            const customDictEntries = pagesData.map(page => {
-                const safeTemplates = page.templates.length > 0
-                    ? page.templates
-                    : ['BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1 | V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn | Freeship HN, ĐN, HCM | lh zl : 0968771280'];
-                const tplsJson = JSON.stringify(safeTemplates, null, 12)
-                    .split('\n')
-                    .map((line, idx) => idx === 0 ? line : '        ' + line)
-                    .join('\n');
-
-                return `    ${JSON.stringify(page.name)}: {
-        "folder": ${JSON.stringify(page.folder)},
-        "templates": ${tplsJson},
-    }`;
-            }).join(',\n');
-
-            return `import os
-import json
-import glob
-import random
-import requests
-
-# Đọc cấu hình danh sách Fanpage và Token từ GitHub Secrets
-PAGES_CONFIG = json.loads(os.environ.get("PAGES_CONFIG", "[]"))
-
-# Cấu hình thư mục ảnh và mẫu nội dung riêng biệt cho từng Fanpage
-# (Được sinh tự động từ Bảng điều hành FB Auto - Giá Kệ)
-PAGE_CUSTOM = {
-${customDictEntries}
-}
-
-
-def get_images_for_page(folder: str, max_images: int = 3) -> list[str]:
-    """Quét ảnh trong đúng thư mục riêng của Page, nếu trống mới quét thư mục gốc"""
-    imgs = []
-    for ext in ("*.jpg", "*.jpeg", "*.png", "*.webp"):
-        imgs.extend(glob.glob(f"{folder}/{ext}"))
-
-    if not imgs:
-        for ext in ("*.jpg", "*.jpeg", "*.png", "*.webp"):
-            imgs.extend(glob.glob(ext))
-            imgs.extend(glob.glob(f"images/{ext}"))
-
-    return random.sample(imgs, min(max_images, len(imgs))) if imgs else []
-
-
-def upload_photo_unpublished(page_id: str, token: str, image_path: str) -> str | None:
-    """Tải từng ảnh thực tế từ repo GitHub lên Facebook ở chế độ ẩn để ghép album"""
-    url = f"https://graph.facebook.com/v21.0/{page_id}/photos"
-    try:
-        with open(image_path, "rb") as f:
-            res = requests.post(
-                url,
-                data={"published": "false", "access_token": token},
-                files={"source": f},
-                timeout=30,
-            ).json()
-        if "id" in res:
-            return res["id"]
-        print(f"-> Lỗi upload ảnh ({image_path}): {res}")
-    except Exception as e:
-        print(f"-> Không đọc được ảnh {image_path}: {e}")
-    return None
-
-
-def post_to_facebook(page: dict, message: str, image_paths: list[str]):
-    """Đăng bài kèm album ảnh lên Fanpage Facebook"""
-    page_id = page["page_id"]
-    token = page["token"]
-    url = f"https://graph.facebook.com/v21.0/{page_id}/feed"
-
-    data = {"message": message, "access_token": token}
-    attached_media = []
-
-    for path in image_paths:
-        photo_id = upload_photo_unpublished(page_id, token, path)
-        if photo_id:
-            attached_media.append({"media_fbid": photo_id})
-
-    if attached_media:
-        data["attached_media"] = json.dumps(attached_media)
-
-    res = requests.post(url, data=data, timeout=30).json()
-    print(f"-> Kết quả đăng Facebook: {res}")
-
-
-def main():
-    if not PAGES_CONFIG:
-        print("Không tìm thấy PAGES_CONFIG trong biến môi trường!")
-        return
-
-    for page in PAGES_CONFIG:
-        name = page.get("name", "")
-        print(f"\\n===== PAGE: {name} =====")
-        cfg = PAGE_CUSTOM.get(name, {})
-
-        templates = cfg.get("templates") or [
-            "BẢO HÀNH 5 NĂM, LỖI 1 ĐỔI 1 | V lỗ 80kg/sàn | Trung tải 300-500kg/sàn | Tải nặng 1-3 tấn/sàn | Freeship HN, ĐN, HCM | lh zl : 0968771280"
-        ]
-        content = random.choice(templates)
-        print(f"Nội dung đăng:\\n{content}\\n")
-
-        folder = cfg.get("folder", "images")
-        selected_images = get_images_for_page(folder, max_images=3)
-        print(f"Ảnh đã chọn ({len(selected_images)}): {selected_images}")
-
-        try:
-            post_to_facebook(page, content, selected_images)
-        except Exception as e:
-            print(f"-> Lỗi khi đăng lên page {name}: {e}")
-
-
-if __name__ == "__main__":
-    main()
-`;
-        }
-
-        function renderCodePreview() {
-            const el = document.getElementById('codePreview');
-            if (el) {
-                el.textContent = generateMainPyCode();
-            }
-        }
-
-        function copyMainPy() {
-            copyTextToClipboard(generateMainPyCode(), 'Đã copy toàn bộ mã nguồn main.py!');
-        }
-
-        function downloadMainPy() {
-            const code = generateMainPyCode();
-            const blob = new Blob([code], { type: 'text/x-python;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'main.py';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Đang tải file main.py về máy...', 'success');
-        }
-
-        // ==========================================
-        // GỌI API GITHUB ACTIONS DISPATCH
-        // ==========================================
-        async function triggerGitHubWorkflow() {
-            const owner = document.getElementById('ghOwner').value.trim();
-            const repo = document.getElementById('ghRepo').value.trim();
-            const workflow = document.getElementById('ghWorkflow').value.trim();
-            const branch = document.getElementById('ghBranch').value.trim();
-            const token = document.getElementById('ghToken').value.trim();
-
-            if (!token) {
-                switchTab('settings');
-                document.getElementById('ghToken').focus();
-                showStatusBanner(
-                    'Chưa nhập GitHub Token',
-                    'Vui lòng nhập GitHub Personal Access Token ở Tab 3 để có thể kích hoạt đăng bài từ xa.',
-                    'error'
-                );
-                return;
-            }
-
-            const btn = document.getElementById('btnTriggerRun');
-            const btnText = document.getElementById('runBtnText');
-            btn.disabled = true;
-            btnText.textContent = 'Đang gửi lệnh...';
-
-            const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow}/dispatches`;
-            try {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ ref: branch })
-                });
-
-                if (res.status === 204 || res.ok) {
-                    showStatusBanner(
-                        'Đã kích hoạt GitHub Actions thành công!',
-                        `Workflow "${workflow}" trên nhánh "${branch}" của repo ${owner}/${repo} đang bắt đầu chạy. Chờ khoảng 30–50 giây để kiểm tra 4 Fanpage.`,
-                        'success'
-                    );
-                    showToast('Đã gửi lệnh đăng bài thành công!', 'success');
-                } else {
-                    const errData = await res.json().catch(() => ({}));
-                    const msg = errData.message || `Mã lỗi HTTP ${res.status}`;
-                    showStatusBanner(
-                        'Không thể kích hoạt Workflow',
-                        `GitHub trả về lỗi: ${msg}. Hãy kiểm tra lại tên Repo, Workflow File hoặc quyền (repo, workflow) của Token.`,
-                        'error'
-                    );
-                    showToast(`Lỗi kích hoạt: ${msg}`, 'error');
-                }
-            } catch (e) {
-                showStatusBanner(
-                    'Lỗi kết nối mạng',
-                    'Không thể kết nối tới API GitHub. Vui lòng kiểm tra đường truyền mạng của bạn.',
-                    'error'
-                );
-                showToast('Lỗi kết nối tới GitHub API.', 'error');
-            } finally {
-                btn.disabled = false;
-                btnText.textContent = 'Chạy đăng bài ngay (GitHub Actions)';
-            }
-        }
-
-        // ==========================================
-        // HIỂN THỊ THÔNG BÁO (TOAST & BANNER)
-        // ==========================================
-        let toastTimer = null;
-        function showToast(message, type = 'info') {
-            const toast = document.getElementById('toast');
-            const inner = document.getElementById('toastInner');
-            const icon = document.getElementById('toastIcon');
-            const msg = document.getElementById('toastMessage');
-
-            msg.textContent = message;
-            inner.className = 'rounded-xl shadow-lg px-4 py-3 text-sm font-medium flex items-center gap-3 border ';
-
-            if (type === 'success') {
-                inner.className += 'bg-emerald-50 border-emerald-200 text-emerald-800';
-                icon.textContent = '✓';
-            } else if (type === 'error') {
-                inner.className += 'bg-red-50 border-red-200 text-red-800';
-                icon.textContent = '✕';
-            } else {
-                inner.className += 'bg-rackBlue-50 border-rackBlue-200 text-rackBlue-900';
-                icon.textContent = 'ℹ';
-            }
-
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3500);
-        }
-
-        function showStatusBanner(title, desc, type = 'success') {
-            const banner = document.getElementById('statusBanner');
-            const icon = document.getElementById('statusBannerIcon');
-            document.getElementById('statusBannerTitle').textContent = title;
-            document.getElementById('statusBannerDesc').textContent = desc;
-
-            banner.className = 'mb-6 rounded-xl border p-4 text-sm flex items-start gap-3 ';
-            if (type === 'success') {
-                banner.className += 'bg-emerald-50 border-emerald-200 text-emerald-900';
-                icon.innerHTML = '<span class="inline-flex w-6 h-6 items-center justify-center rounded-full bg-emerald-500 text-white text-xs font-bold">✓</span>';
-            } else {
-                banner.className += 'bg-red-50 border-red-200 text-red-900';
-                icon.innerHTML = '<span class="inline-flex w-6 h-6 items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold">!</span>';
-            }
-        }
-
-        // Khởi chạy ứng dụng khi tải xong trang
-        window.addEventListener('DOMContentLoaded', () => {
-            loadPagesData();
-            loadGitHubSettings();
-            renderPages();
-            renderCodePreview();
+    function renderPages() {
+      const box = document.getElementById("pagesContainer");
+      box.innerHTML = "";
+      configData.pages.forEach((p, pIdx) => {
+        const div = document.createElement("div");
+        div.style.marginBottom = "16px";
+        div.innerHTML = `<h4 style="margin:0 0 6px;color:#0f2b5b">${p.name}</h4>`;
+        p.templates.forEach((t, tIdx) => {
+          div.innerHTML += `
+            <div class="tpl-box">
+              <textarea onchange="configData.pages[${pIdx}].templates[${tIdx}]=this.value">${t}</textarea>
+              <button class="btn btn-outline btn-small" onclick="removeTpl(${pIdx},${tIdx})">Xóa mẫu</button>
+            </div>`;
         });
-    </script>
+        div.innerHTML += `<button class="btn btn-outline btn-small" onclick="addTpl(${pIdx})">+ Thêm mẫu bài</button>`;
+        box.appendChild(div);
+      });
+    }
+
+    function addTpl(pIdx) { configData.pages[pIdx].templates.push("Mẫu bài mới...\nZalo: 0968771280"); renderPages(); }
+    function removeTpl(pIdx, tIdx) { configData.pages[pIdx].templates.splice(tIdx, 1); renderPages(); }
+
+    async function saveConfigToGitHub() {
+      const c = getCfg();
+      if (!c.token) return showStatus("Chưa có GitHub Token!", true);
+      const url = `https://api.github.com/repos/${c.owner}/${c.repo}/contents/config.json`;
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${c.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Update config.json from Web App",
+          content: encodeBase64(JSON.stringify(configData, null, 2)),
+          sha: configSha,
+          branch: c.branch
+        })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        configSha = d.content.sha;
+        showStatus("Đã lưu & đồng bộ thẳng lên GitHub thành công!");
+      } else {
+        showStatus("Lỗi lưu config.json. Hãy bấm Tải cấu hình mới nhất trước.", true);
+      }
+    }
+
+    async function loadStatsFromGitHub() {
+      const c = getCfg();
+      const box = document.getElementById("statsContent");
+      if (!c.token) { box.textContent = "Vui lòng nhập GitHub Token ở Tab 3."; return; }
+      const url = `https://api.github.com/repos/${c.owner}/${c.repo}/contents/stats.json?ref=${c.branch}`;
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${c.token}` } });
+      if (!res.ok) { box.textContent = "Chưa có file stats.json (hãy chạy phân tích ít nhất 1 lần sau khi có bài đăng)."; return; }
+      const data = await res.json();
+      const stats = JSON.parse(decodeBase64(data.content));
+      let html = `<p><b>Cập nhật lần cuối:</b> ${stats.updated_at}</p>`;
+      html += `<h4>⏰ Điểm hiệu quả theo khung giờ</h4>`;
+      Object.entries(stats.hour_scores || {}).forEach(([h, s]) => {
+        html += `<div class="stat-row"><span>Khung ${h}:00</span><b>${s} điểm</b></div>`;
+      });
+      html += `<h4 style="margin-top:12px;">🏆 Top bài hiệu quả nhất</h4>`;
+      (stats.top_posts || []).forEach((p, idx) => {
+        html += `<div class="stat-row">
+          <div><b>#${idx+1} ${p.page_name}</b> (${p.hour}:00)<br/><small>Reach: ${p.reach} · Like: ${p.likes} · Cmt: ${p.comments} · Share: ${p.shares}</small></div>
+          <a href="${p.url}" target="_blank" style="color:#f97316;font-weight:700;">Xem</a>
+        </div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    // Khởi tạo
+    const initCfg = getCfg();
+    document.getElementById("owner").value = initCfg.owner;
+    document.getElementById("repo").value = initCfg.repo;
+    document.getElementById("branch").value = initCfg.branch;
+    document.getElementById("token").value = initCfg.token;
+    if (initCfg.token) loadConfigFromGitHub();
+  </script>
 </body>
 </html>
