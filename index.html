@@ -101,19 +101,31 @@
     .tpl-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
     .prompt-box { background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
 
+    /* Chat AI Styles */
+    .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; padding: 4px 2px; margin-bottom: 10px; }
+    .msg { max-width: 88%; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg .sources { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 11px; }
+    .msg .sources a { color: var(--orange); text-decoration: none; display: block; margin-top: 2px; }
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+    .chip { white-space: nowrap; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .chat-input-row { display: flex; gap: 6px; align-items: flex-end; }
+    .chat-input-row textarea { min-height: 42px; max-height: 110px; padding: 10px; }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px calc(8px + env(safe-area-inset-bottom));
       box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
     }
     .nav-btn {
       background: transparent; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
+      font-size: 9.5px; font-weight: 600; cursor: pointer; padding: 4px 0;
     }
-    .nav-btn span.ic { font-size: 19px; line-height: 1; }
+    .nav-btn span.ic { font-size: 18px; line-height: 1; }
     .nav-btn.active { color: var(--orange); }
     .hidden { display: none !important; }
   </style>
@@ -122,7 +134,7 @@
   <header>
     <div>
       <h1>FB Auto Pro · Giá Kệ</h1>
-      <p>Đồng bộ GitHub Actions · Meta Insights</p>
+      <p>Đồng bộ GitHub Actions · Trợ lý AI</p>
     </div>
     <div class="row">
       <button class="icon-btn" title="Làm mới dữ liệu" onclick="refreshAll()">↻</button>
@@ -163,7 +175,7 @@
             <div style="font-weight:700;font-size:14px;">Đăng bài hằng ngày: <span id="homeScheduleLabel" style="color:var(--orange)">11:30 VN</span></div>
             <div class="muted">Phân tích hiệu quả hằng ngày: 22:00 VN</div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="switchTab(4)">Đổi giờ</button>
+          <button class="btn btn-outline btn-sm" onclick="switchTab(5)">Đổi giờ</button>
         </div>
       </div>
     </section>
@@ -235,8 +247,41 @@
       </div>
     </section>
 
-    <!-- TAB 4: CÀI ĐẶT -->
+    <!-- TAB 4: TRỢ LÝ AI (CHATGPT THU NHỎ + GOOGLE SEARCH) -->
     <section id="tab4" class="hidden">
+      <div class="card">
+        <h3>
+          <span>🤖 Trợ lý AI (Tìm kiếm web)</span>
+          <button class="btn btn-outline btn-sm" onclick="clearChat()">Xóa chat</button>
+        </h3>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="useSearch" checked style="width:auto;" />
+            Bật tự tìm kiếm Google trực tiếp
+          </label>
+          <span class="badge ok" id="aiStatus">Sẵn sàng</span>
+        </div>
+
+        <div class="chip-row">
+          <button class="chip" onclick="quickAsk('Phân tích báo cáo 4 Fanpage hiện tại của tôi, chỉ ra Page nào hiệu quả nhất và nên đăng giờ nào?')">📊 Phân tích 4 Page</button>
+          <button class="chip" onclick="quickAsk('Viết 3 bài đăng bán kệ sắt V lỗ đa năng tải trọng 80kg/sàn, freeship HN-ĐN-HCM, bảo hành 5 năm, kèm Zalo 0968771280.')">✍️ Viết bài V lỗ</button>
+          <button class="chip" onclick="quickAsk('Giá sắt thép xây dựng và tôn mạ kẽm hôm nay tại Việt Nam thế nào?')">🔍 Giá thép hôm nay</button>
+          <button class="chip" onclick="quickAsk('Khách chê giá kệ trung tải cao hơn bên khác thì trả lời thế nào để chốt đơn?')">💬 Xử lý từ chối</button>
+        </div>
+
+        <div id="chatBox" class="chat-box">
+          <div class="msg ai">Xin chào! Tôi là trợ lý AI của hệ thống <b>FB Auto Pro</b>. Bạn có thể hỏi bất kỳ điều gì (từ phân tích số liệu 4 Fanpage, viết bài bán kệ sắt, đến tra cứu thông tin mới nhất trên Google).</div>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea id="chatInput" placeholder="Hỏi bất kỳ điều gì..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <button class="btn btn-orange btn-sm" style="height:42px;padding:0 14px;" onclick="sendChat()">Gửi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CÀI ĐẶT -->
+    <section id="tab5" class="hidden">
       <div class="card">
         <h3>⏰ Cài đặt giờ đăng tự động (Giờ VN)</h3>
         <p class="muted" style="margin:0 0 8px;">App sẽ tự động cập nhật lịch <code>cron</code> trong <code>auto_post.yml</code>.</p>
@@ -248,7 +293,7 @@
       </div>
 
       <div class="card">
-        <h3>⚙️ Kết nối GitHub Actions</h3>
+        <h3>🔑 Kết nối GitHub & Gemini AI</h3>
         <label>Repo Owner (Tên tài khoản)</label>
         <input id="owner" value="datdz2k828-dotcom" />
         <label>Repo Name (Kho mã nguồn)</label>
@@ -257,6 +302,8 @@
         <input id="branch" value="main" />
         <label>GitHub Personal Access Token (PAT)</label>
         <input id="token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxx" />
+        <label>Gemini API Key (Dùng cho tab Trợ lý AI — chỉ lưu trên máy bạn)</label>
+        <input id="geminiKey" type="password" placeholder="AIzaSy..." />
         <div style="height:10px"></div>
         <button class="btn btn-blue" onclick="saveSettings()">Lưu kết nối & Đồng bộ ngay</button>
       </div>
@@ -268,7 +315,8 @@
     <button class="nav-btn" onclick="switchTab(1)"><span class="ic">📝</span>Bài đăng</button>
     <button class="nav-btn" onclick="switchTab(2)"><span class="ic">🖼️</span>Kho ảnh</button>
     <button class="nav-btn" onclick="switchTab(3)"><span class="ic">📊</span>Báo cáo</button>
-    <button class="nav-btn" onclick="switchTab(4)"><span class="ic">⚙️</span>Cài đặt</button>
+    <button class="nav-btn" onclick="switchTab(4)"><span class="ic">🤖</span>Trợ lý AI</button>
+    <button class="nav-btn" onclick="switchTab(5)"><span class="ic">⚙️</span>Cài đặt</button>
   </nav>
 
   <script>
@@ -279,6 +327,7 @@
     let hourChartInstance = null;
     let autoPostSha = "";
     let autoPostRaw = "";
+    let chatHistory = [];
 
     const PROMPTS = [
       { title: "Kệ sắt V lỗ đa năng thực tế kho", text: "Realistic commercial photo of dark blue and gray slotted angle steel shelving (kệ sắt V lỗ đa năng) loaded neatly with cardboard boxes inside a bright 10x20m Vietnamese warehouse, clean concrete floor, natural daylight, sharp focus, no text, no watermark." },
@@ -303,14 +352,14 @@
     }
 
     function switchTab(idx) {
-      [0,1,2,3,4].forEach(i => {
+      [0,1,2,3,4,5].forEach(i => {
         document.getElementById("tab" + i).classList.toggle("hidden", i !== idx);
         document.querySelectorAll(".nav-btn")[i].classList.toggle("active", i === idx);
       });
       if (idx === 0) { loadRuns(); loadSchedule(); }
       if (idx === 2) loadImages();
       if (idx === 3) { loadStats(); loadLogs(); }
-      if (idx === 4) loadSchedule();
+      if (idx === 5) loadSchedule();
     }
 
     function getCfg() {
@@ -318,7 +367,8 @@
         owner: localStorage.getItem("gh_owner") || "datdz2k828-dotcom",
         repo: localStorage.getItem("gh_repo") || "fb-auto-system",
         branch: localStorage.getItem("gh_branch") || "main",
-        token: localStorage.getItem("gh_token") || ""
+        token: localStorage.getItem("gh_token") || "",
+        geminiKey: localStorage.getItem("gemini_api_key") || ""
       };
     }
     function headers() {
@@ -333,7 +383,8 @@
       localStorage.setItem("gh_repo", document.getElementById("repo").value.trim());
       localStorage.setItem("gh_branch", document.getElementById("branch").value.trim());
       localStorage.setItem("gh_token", document.getElementById("token").value.trim());
-      toast("Đã lưu kết nối GitHub!", "ok");
+      localStorage.setItem("gemini_api_key", document.getElementById("geminiKey").value.trim());
+      toast("Đã lưu kết nối GitHub & Gemini AI!", "ok");
       refreshAll();
     }
 
@@ -563,15 +614,12 @@
       const utcH = (hh - 7 + 24) % 24;
       return `${mm} ${utcH} * * *`;
     }
-
     function utcCronToVn(cronStr) {
       const parts = cronStr.trim().split(/\s+/);
       if (parts.length < 2) return "11:30";
-      const mm = Number(parts[0]);
-      const utcH = Number(parts[1]);
+      const mm = Number(parts[0]), utcH = Number(parts[1]);
       if (isNaN(mm) || isNaN(utcH)) return "11:30";
-      const vnH = (utcH + 7) % 24;
-      return `${String(vnH).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      return `${String((utcH + 7) % 24).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
     }
 
     async function loadSchedule() {
@@ -593,37 +641,104 @@
 
     async function saveSchedule() {
       const c = getCfg();
-      if (!c.token) return toast("Vui lòng nhập GitHub Token ở trên!", "err");
+      if (!c.token) return toast("Vui lòng nhập GitHub Token ở dưới!", "err");
       if (!autoPostRaw) await loadSchedule();
       if (!autoPostRaw) return toast("Không đọc được file auto_post.yml!", "err");
-
       const vnTime = document.getElementById("postTime").value;
       if (!vnTime) return toast("Hãy chọn một khung giờ hợp lệ!", "warn");
       const newCron = vnToUtcCron(vnTime);
-      const updatedYml = autoPostRaw.replace(
-        /cron:\s*["'][^"']+["'](\s*#.*)?/,
-        `cron: "${newCron}" # ${vnTime} giờ Việt Nam`
-      );
-
+      const updatedYml = autoPostRaw.replace(/cron:\s*["'][^"']+["'](\s*#.*)?/, `cron: "${newCron}" # ${vnTime} giờ Việt Nam`);
       const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/.github/workflows/auto_post.yml`, {
-        method: "PUT",
-        headers: { ...headers(), "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: `Update schedule to ${vnTime} VN from FB Auto Pro`,
-          content: encodeB64(updatedYml),
-          sha: autoPostSha,
-          branch: c.branch
-        })
+        method: "PUT", headers: { ...headers(), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Update schedule to ${vnTime} VN from FB Auto Pro`, content: encodeB64(updatedYml), sha: autoPostSha, branch: c.branch })
       });
-
       if (res.ok) {
         autoPostSha = (await res.json()).content.sha;
         autoPostRaw = updatedYml;
         document.getElementById("scheduleInfo").textContent = `Đang đặt: ${vnTime} giờ VN (cron UTC: "${newCron}")`;
         document.getElementById("homeScheduleLabel").textContent = `${vnTime} VN`;
         toast(`Đã đổi giờ đăng sang ${vnTime} mỗi ngày!`, "ok");
-      } else {
-        toast("Lỗi lưu lịch! Kiểm tra lại quyền workflow của Token.", "err");
+      } else toast("Lỗi lưu lịch! Kiểm tra lại quyền workflow của Token.", "err");
+    }
+
+    /* TRỢ LÝ AI + GOOGLE SEARCH GROUNDING */
+    function appendMsg(role, text, sources = []) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      if (sources.length) {
+        const sDiv = document.createElement("div");
+        sDiv.className = "sources";
+        sDiv.innerHTML = "<b>Nguồn tìm kiếm:</b>" + sources.map(s => `<a href="${s.uri}" target="_blank">• ${s.title || s.uri}</a>`).join("");
+        div.appendChild(sDiv);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById("chatBox").innerHTML = `<div class="msg ai">Đã xóa lịch sử trò chuyện. Bạn muốn hỏi gì tiếp theo?</div>`;
+    }
+
+    function quickAsk(q) {
+      document.getElementById("chatInput").value = q;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const c = getCfg();
+      const input = document.getElementById("chatInput");
+      const q = input.value.trim();
+      if (!q) return;
+      if (!c.geminiKey) {
+        toast("Hãy nhập Gemini API Key ở tab Cài đặt trước!", "err");
+        return switchTab(5);
+      }
+
+      input.value = "";
+      appendMsg("user", q);
+      const status = document.getElementById("aiStatus");
+      status.className = "badge warn";
+      status.textContent = "Đang suy nghĩ...";
+
+      const statsSummary = statsData
+        ? `Dữ liệu báo cáo thực tế của 4 Fanpage:\n- Cập nhật lúc: ${statsData.updated_at}\n- Tổng quan 28 ngày: ${JSON.stringify(statsData.page_overviews || [])}\n- Điểm theo giờ: ${JSON.stringify(statsData.hour_scores || {})}\n- Top bài: ${JSON.stringify((statsData.top_posts || []).slice(0, 5))}`
+        : "Chưa có dữ liệu stats.json.";
+
+      const sysInstruction = `Bạn là trợ lý AI chuyên nghiệp cho chủ xưởng kinh doanh giá kệ sắt V lỗ đa năng, kệ trung tải (300-500kg/sàn), kệ tải nặng (1-3 tấn/sàn) tại Hà Nội - Đà Nẵng - Hồ Chí Minh. LƯU Ý: Chủ xưởng KHÔNG làm kệ siêu thị. Thông tin liên hệ: Zalo 0968771280, bảo hành 5 năm lỗi 1 đổi 1, freeship nội thành HN - ĐN - HCM. Trả lời ngắn gọn, thực tế, dễ áp dụng bằng tiếng Việt.\n${statsSummary}`;
+
+      chatHistory.push({ role: "user", parts: [{ text: q }] });
+      const useSearch = document.getElementById("useSearch").checked;
+      const body = {
+        system_instruction: { parts: [{ text: sysInstruction }] },
+        contents: chatHistory.slice(-10)
+      };
+      if (useSearch) body.tools = [{ google_search: {} }];
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(c.geminiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+
+        const cand = data.candidates?.[0];
+        const reply = cand?.content?.parts?.map(p => p.text || "").join("") || "Không nhận được phản hồi.";
+        const chunks = cand?.groundingMetadata?.groundingChunks || [];
+        const sources = chunks.map(ch => ch.web).filter(Boolean).slice(0, 4);
+
+        chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        appendMsg("ai", reply, sources);
+        status.className = "badge ok";
+        status.textContent = "Sẵn sàng";
+      } catch (e) {
+        appendMsg("ai", `Lỗi gọi Gemini API: ${e.message}`);
+        status.className = "badge err";
+        status.textContent = "Lỗi API";
       }
     }
 
@@ -638,6 +753,7 @@
     document.getElementById("repo").value = init.repo;
     document.getElementById("branch").value = init.branch;
     document.getElementById("token").value = init.token;
+    document.getElementById("geminiKey").value = init.geminiKey;
     renderPrompts();
     if (init.token) { loadRuns(); loadConfig(); loadImages(); loadLogs(); loadSchedule(); }
   </script>
