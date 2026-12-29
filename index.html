@@ -9,7 +9,6 @@
   <style>
     :root {
       --blue: #0f2b5b;
-      --blue-light: #1e40af;
       --orange: #f97316;
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -33,7 +32,6 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; transition: background .2s, color .2s; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 20;
       background: linear-gradient(135deg, var(--blue), #173d7a);
@@ -42,40 +40,42 @@
       border-bottom: 3px solid var(--orange);
       box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     }
-    header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
     header p { margin: 2px 0 0; font-size: 11px; opacity: 0.82; }
     .icon-btn { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 10px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
     .container { max-width: 720px; margin: 12px auto; padding: 0 12px; }
-
-    /* Cards */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-    .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
     .kpi .num { font-size: 20px; font-weight: 800; color: var(--orange); }
     .kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    /* Buttons */
-    .btn { width: 100%; border: none; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity .15s; }
+    /* Meta Suite Overview Cards */
+    .meta-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .meta-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .meta-card .name { font-weight: 700; font-size: 13px; color: var(--blue); margin-bottom: 8px; }
+    body.dark .meta-card .name { color: #93c5fd; }
+    .meta-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .meta-metrics .val { font-size: 15px; font-weight: 800; color: var(--text); }
+    .meta-metrics .sub { font-size: 10px; color: var(--muted); }
+
+    .btn { width: 100%; border: none; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn:active { opacity: 0.8; }
     .btn-orange { background: var(--orange); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: #ef4444; color: #fff; }
     .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 8px; font-weight: 600; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    /* Status Toast */
     #toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 50; max-width: 92%; width: 420px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2); display: none; }
     #toast.ok { display: block; background: var(--ok-bg); color: var(--ok-txt); }
     #toast.err { display: block; background: var(--err-bg); color: var(--err-txt); }
     #toast.warn { display: block; background: var(--warn-bg); color: var(--warn-txt); }
 
-    /* Badges & Lists */
     .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge.ok { background: var(--ok-bg); color: var(--ok-txt); }
     .badge.err { background: var(--err-bg); color: var(--err-txt); }
@@ -83,7 +83,10 @@
     .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; font-size: 13px; }
     .list-item:last-child { border-bottom: none; }
 
-    /* Inputs */
+    .post-metrics-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 11px; }
+    .pill { background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; color: var(--text); }
+    .pill b { color: var(--orange); }
+
     label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
     input, textarea, select {
       width: 100%; padding: 10px 11px; border: 1px solid var(--border);
@@ -91,17 +94,14 @@
     }
     textarea { min-height: 76px; resize: vertical; }
 
-    /* Image Grid */
     .img-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .img-card { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); aspect-ratio: 1 / 1; }
     .img-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .img-card button { position: absolute; top: 4px; right: 4px; background: rgba(239,68,68,0.9); color: #fff; border: none; border-radius: 6px; width: 24px; height: 24px; font-size: 12px; cursor: pointer; font-weight: 700; }
 
-    /* Template Box */
     .tpl-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
     .prompt-box { background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: var(--card); border-top: 1px solid var(--border);
@@ -116,7 +116,6 @@
     }
     .nav-btn span.ic { font-size: 19px; line-height: 1; }
     .nav-btn.active { color: var(--orange); }
-
     .hidden { display: none !important; }
   </style>
 </head>
@@ -124,7 +123,7 @@
   <header>
     <div>
       <h1>FB Auto Pro · Giá Kệ</h1>
-      <p id="headerSub">Đồng bộ GitHub Actions · 4 Fanpage</p>
+      <p>Đồng bộ GitHub Actions · Meta Insights</p>
     </div>
     <div class="row">
       <button class="icon-btn" title="Làm mới dữ liệu" onclick="refreshAll()">↻</button>
@@ -157,17 +156,6 @@
         </h3>
         <div id="runsList" class="muted">Đang chờ kết nối GitHub...</div>
       </div>
-
-      <div class="card">
-        <h3>⏰ Khung giờ tự động hiện tại</h3>
-        <div class="row" style="justify-content:space-between">
-          <div>
-            <div style="font-weight:700;font-size:14px;">Đăng bài hằng ngày: <span style="color:var(--orange)">11:30 VN</span></div>
-            <div class="muted">Phân tích hiệu quả hằng ngày: 22:00 VN</div>
-          </div>
-          <button class="btn btn-outline btn-sm" onclick="switchTab(4)">Đổi giờ</button>
-        </div>
-      </div>
     </section>
 
     <!-- TAB 1: ĐĂNG BÀI & MẪU CÂU -->
@@ -182,7 +170,7 @@
       </div>
 
       <div class="card">
-        <h3>✨ Kho Prompt tạo ảnh AI (Copy dán vào Gemini)</h3>
+        <h3>✨ Kho Prompt tạo ảnh AI</h3>
         <div id="promptsContainer"></div>
       </div>
     </section>
@@ -194,24 +182,28 @@
           <span>🖼️ Kho ảnh kệ sắt (GitHub)</span>
           <button class="btn btn-outline btn-sm" onclick="loadImages()">↻ Tải lại</button>
         </h3>
-        <p class="muted" style="margin:0 0 10px;">Chọn ảnh từ album hoặc chụp trực tiếp từ điện thoại để tải thẳng lên kho đăng bài.</p>
         <input type="file" id="fileUpload" accept="image/*" multiple class="hidden" onchange="uploadSelectedImages(this.files)" />
         <button class="btn btn-orange" onclick="document.getElementById('fileUpload').click()">＋ Tải ảnh mới từ điện thoại</button>
         <div id="imageGrid" class="img-grid"></div>
       </div>
     </section>
 
-    <!-- TAB 3: BÁO CÁO & LỊCH SỬ -->
+    <!-- TAB 3: BÁO CÁO META SUITE -->
     <section id="tab3" class="hidden">
       <div class="card">
         <h3>
-          <span>📈 Biểu đồ khung giờ vàng</span>
+          <span>🏢 Tổng quan 28 ngày (Meta Suite)</span>
           <button class="btn btn-outline btn-sm" onclick="loadStats()">↻ Tải lại</button>
         </h3>
+        <div id="pageOverviewList" class="meta-grid"><div class="muted">Chưa có dữ liệu tổng quan 28 ngày.</div></div>
+        <div id="statsMeta" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h3><span>📈 Biểu đồ khung giờ vàng</span></h3>
         <div style="position:relative;height:200px;width:100%;">
           <canvas id="hourChart"></canvas>
         </div>
-        <div id="statsMeta" class="muted" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
@@ -248,19 +240,9 @@
         <div style="height:10px"></div>
         <button class="btn btn-blue" onclick="saveSettings()">Lưu kết nối & Đồng bộ ngay</button>
       </div>
-
-      <div class="card">
-        <h3>ℹ️ Mẹo dùng trên điện thoại</h3>
-        <p class="muted" style="line-height:1.6;margin:0;">
-          • Sau khi sửa mẫu bài ở tab <b>Bài đăng</b>, nhớ bấm <b>Lưu & Đồng bộ</b>.<br/>
-          • Vào tab <b>Kho ảnh</b> để up ảnh mới trực tiếp từ điện thoại.<br/>
-          • Vào tab <b>Báo cáo</b> để copy link bài vừa đăng và bấm share vào hội nhóm trong 1 phút.
-        </p>
-      </div>
     </section>
   </div>
 
-  <!-- Thanh điều hướng dưới cùng -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab(0)"><span class="ic">🏠</span>Tổng quan</button>
     <button class="nav-btn" onclick="switchTab(1)"><span class="ic">📝</span>Bài đăng</button>
@@ -316,12 +298,10 @@
         token: localStorage.getItem("gh_token") || ""
       };
     }
-
     function headers() {
       const c = getCfg();
       return { Authorization: `Bearer ${c.token}`, Accept: "application/vnd.github+json" };
     }
-
     function decodeB64(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, "")))); }
     function encodeB64(str) { return btoa(unescape(encodeURIComponent(str))); }
 
@@ -338,18 +318,13 @@
       const c = getCfg();
       if (!c.token) return toast("Vui lòng nhập GitHub Token ở tab Cài đặt!", "err");
       toast(`Đang kích hoạt ${file}...`, "warn");
-      const url = `https://api.github.com/repos/${c.owner}/${c.repo}/actions/workflows/${file}/dispatches`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: headers(),
-        body: JSON.stringify({ ref: c.branch })
+      const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/actions/workflows/${file}/dispatches`, {
+        method: "POST", headers: headers(), body: JSON.stringify({ ref: c.branch })
       });
       if (res.status === 204) {
         toast(`Đã chạy ${file}! Chờ 30-60 giây để hoàn tất.`, "ok");
         setTimeout(loadRuns, 4000);
-      } else {
-        toast(`Lỗi kích hoạt (${res.status}). Kiểm tra lại Token!`, "err");
-      }
+      } else toast(`Lỗi kích hoạt (${res.status}). Kiểm tra lại Token!`, "err");
     }
 
     async function loadRuns() {
@@ -358,20 +333,13 @@
       if (!c.token) { box.textContent = "Hãy nhập GitHub Token ở tab Cài đặt."; return; }
       try {
         const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/actions/runs?per_page=5`, { headers: headers() });
-        const data = await res.json();
-        const runs = data.workflow_runs || [];
+        const runs = (await res.json()).workflow_runs || [];
         if (!runs.length) { box.textContent = "Chưa có lịch sử chạy."; return; }
         box.innerHTML = runs.map(r => {
           let cls = "warn", txt = "Đang chạy";
-          if (r.status === "completed") {
-            cls = r.conclusion === "success" ? "ok" : "err";
-            txt = r.conclusion === "success" ? "Thành công" : "Lỗi";
-          }
+          if (r.status === "completed") { cls = r.conclusion === "success" ? "ok" : "err"; txt = r.conclusion === "success" ? "Thành công" : "Lỗi"; }
           const t = new Date(r.created_at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
-          return `<div class="list-item">
-            <div><b>${r.name}</b><div class="muted">${t} · #${r.run_number}</div></div>
-            <span class="badge ${cls}">${txt}</span>
-          </div>`;
+          return `<div class="list-item"><div><b>${r.name}</b><div class="muted">${t} · #${r.run_number}</div></div><span class="badge ${cls}">${txt}</span></div>`;
         }).join("");
       } catch (e) { box.textContent = "Không tải được trạng thái."; }
     }
@@ -397,18 +365,12 @@
         div.style.marginBottom = "14px";
         div.innerHTML = `<div style="font-weight:700;font-size:14px;margin-bottom:6px;color:var(--orange)">${p.name}</div>`;
         p.templates.forEach((t, tIdx) => {
-          div.innerHTML += `<div class="tpl-box">
-            <textarea onchange="configData.pages[${pIdx}].templates[${tIdx}]=this.value">${t}</textarea>
-            <div style="margin-top:6px;text-align:right">
-              <button class="btn btn-outline btn-sm" onclick="removeTpl(${pIdx},${tIdx})">Xóa mẫu</button>
-            </div>
-          </div>`;
+          div.innerHTML += `<div class="tpl-box"><textarea onchange="configData.pages[${pIdx}].templates[${tIdx}]=this.value">${t}</textarea><div style="margin-top:6px;text-align:right"><button class="btn btn-outline btn-sm" onclick="removeTpl(${pIdx},${tIdx})">Xóa mẫu</button></div></div>`;
         });
         div.innerHTML += `<button class="btn btn-outline btn-sm" onclick="addTpl(${pIdx})">＋ Thêm mẫu bài</button>`;
         box.appendChild(div);
       });
     }
-
     function addTpl(pIdx) { configData.pages[pIdx].templates.push("Kệ sắt V lỗ đa năng tải trọng 80kg/sàn. Bảo hành 5 năm.\nZalo: 0968771280"); renderPages(); }
     function removeTpl(pIdx, tIdx) { configData.pages[pIdx].templates.splice(tIdx, 1); renderPages(); }
 
@@ -418,33 +380,19 @@
       const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/config.json`, {
         method: "PUT",
         headers: { ...headers(), "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: "Update config.json from FB Auto Pro",
-          content: encodeB64(JSON.stringify(configData, null, 2)),
-          sha: configSha,
-          branch: c.branch
-        })
+        body: JSON.stringify({ message: "Update config.json from FB Auto Pro", content: encodeB64(JSON.stringify(configData, null, 2)), sha: configSha, branch: c.branch })
       });
-      if (res.ok) {
-        const d = await res.json();
-        configSha = d.content.sha;
-        toast("Đã lưu & đồng bộ config.json!", "ok");
-      } else toast("Lỗi lưu config.json. Hãy bấm Tải lại trước.", "err");
+      if (res.ok) { configSha = (await res.json()).content.sha; toast("Đã lưu & đồng bộ config.json!", "ok"); }
+      else toast("Lỗi lưu config.json. Hãy bấm Tải lại trước.", "err");
     }
 
     function renderPrompts() {
-      const box = document.getElementById("promptsContainer");
-      box.innerHTML = PROMPTS.map((p, i) => `
+      document.getElementById("promptsContainer").innerHTML = PROMPTS.map((p, i) => `
         <div class="prompt-box">
-          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-            <b>${p.title}</b>
-            <button class="btn btn-outline btn-sm" onclick="copyText(${i})">Copy</button>
-          </div>
+          <div class="row" style="justify-content:space-between;margin-bottom:4px;"><b>${p.title}</b><button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(PROMPTS[${i}].text);toast('Đã copy prompt!','ok')">Copy</button></div>
           <div class="muted">${p.text}</div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
-    function copyText(i) { navigator.clipboard.writeText(PROMPTS[i].text); toast("Đã copy prompt!", "ok"); }
 
     async function loadImages() {
       const c = getCfg();
@@ -452,16 +400,10 @@
       if (!c.token) return;
       const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/?ref=${c.branch}`, { headers: headers() });
       if (!res.ok) return;
-      const files = await res.json();
-      const imgs = files.filter(f => f.type === "file" && /\.(jpg|jpeg|png|webp)$/i.test(f.name));
+      const imgs = (await res.json()).filter(f => f.type === "file" && /\.(jpg|jpeg|png|webp)$/i.test(f.name));
       document.getElementById("kpiImages").textContent = imgs.length;
       if (!imgs.length) { grid.innerHTML = `<div class="muted" style="grid-column:1/-1">Chưa có ảnh nào ở thư mục gốc.</div>`; return; }
-      grid.innerHTML = imgs.map(f => `
-        <div class="img-card">
-          <img src="${f.download_url}" loading="lazy" alt="${f.name}" />
-          <button title="Xóa ảnh" onclick="deleteImage('${f.path}','${f.sha}')">×</button>
-        </div>
-      `).join("");
+      grid.innerHTML = imgs.map(f => `<div class="img-card"><img src="${f.download_url}" loading="lazy" alt="${f.name}" /><button title="Xóa ảnh" onclick="deleteImage('${f.path}','${f.sha}')">×</button></div>`).join("");
     }
 
     async function uploadSelectedImages(fileList) {
@@ -469,15 +411,10 @@
       if (!c.token) return toast("Chưa có GitHub Token!", "err");
       toast(`Đang tải ${fileList.length} ảnh lên GitHub...`, "warn");
       for (const file of fileList) {
-        const b64 = await new Promise(resolve => {
-          const r = new FileReader();
-          r.onload = () => resolve(r.result.split(",")[1]);
-          r.readAsDataURL(file);
-        });
+        const b64 = await new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(r.result.split(",")[1]); r.readAsDataURL(file); });
         const safeName = `img_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${safeName}`, {
-          method: "PUT",
-          headers: { ...headers(), "Content-Type": "application/json" },
+          method: "PUT", headers: { ...headers(), "Content-Type": "application/json" },
           body: JSON.stringify({ message: `Upload ${safeName}`, content: b64, branch: c.branch })
         });
       }
@@ -489,17 +426,14 @@
       if (!confirm("Xóa ảnh này khỏi kho?")) return;
       const c = getCfg();
       const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${path}`, {
-        method: "DELETE",
-        headers: { ...headers(), "Content-Type": "application/json" },
+        method: "DELETE", headers: { ...headers(), "Content-Type": "application/json" },
         body: JSON.stringify({ message: `Delete ${path}`, sha, branch: c.branch })
       });
-      if (res.ok) { toast("Đã xóa ảnh!", "ok"); loadImages(); }
-      else toast("Không xóa được ảnh.", "err");
+      if (res.ok) { toast("Đã xóa ảnh!", "ok"); loadImages(); } else toast("Không xóa được ảnh.", "err");
     }
 
     function populatePageFilter() {
-      const sel = document.getElementById("filterPage");
-      sel.innerHTML = `<option value="all">Tất cả Page</option>` + configData.pages.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+      document.getElementById("filterPage").innerHTML = `<option value="all">Tất cả Page</option>` + configData.pages.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
     }
 
     async function loadStats() {
@@ -507,26 +441,43 @@
       if (!c.token) return;
       const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/stats.json?ref=${c.branch}`, { headers: headers() });
       if (!res.ok) return;
-      const data = await res.json();
-      statsData = JSON.parse(decodeB64(data.content));
+      statsData = JSON.parse(decodeB64((await res.json()).content));
       document.getElementById("statsMeta").textContent = `Cập nhật lần cuối: ${statsData.updated_at}`;
+      renderPageOverviews();
       renderChart();
       renderStats();
+    }
+
+    function renderPageOverviews() {
+      const box = document.getElementById("pageOverviewList");
+      const list = statsData?.page_overviews || [];
+      if (!list.length) {
+        box.innerHTML = `<div class="muted">Chưa có dữ liệu tổng quan 28 ngày. Hãy chạy lại <b>analytics.py</b> bản Pro.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(p => `
+        <div class="meta-card">
+          <div class="name">${p.name}</div>
+          <div class="meta-metrics">
+            <div><div class="val">${Number(p.reach_28d || 0).toLocaleString()}</div><div class="sub">Reach 28 ngày</div></div>
+            <div><div class="val">${Number(p.engagements_28d || 0).toLocaleString()}</div><div class="sub">Tương tác 28 ngày</div></div>
+            <div><div class="val" style="color:var(--orange)">+${Number(p.new_fans_28d || 0).toLocaleString()}</div><div class="sub">Fan mới</div></div>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderChart() {
       const ctx = document.getElementById("hourChart");
       if (!ctx || !statsData) return;
       const entries = Object.entries(statsData.hour_scores || {});
-      const labels = entries.map(([h]) => `${h}:00`);
-      const values = entries.map(([, v]) => v);
       const isDark = document.body.classList.contains("dark");
       if (hourChartInstance) hourChartInstance.destroy();
       hourChartInstance = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: labels.length ? labels : ["Chưa có dữ liệu"],
-          datasets: [{ label: "Điểm tương tác", data: values.length ? values : [0], backgroundColor: "#f97316", borderRadius: 6 }]
+          labels: entries.length ? entries.map(([h]) => `${h}:00`) : ["Chưa có"],
+          datasets: [{ label: "Điểm", data: entries.length ? entries.map(([, v]) => v) : [0], backgroundColor: "#f97316", borderRadius: 6 }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
@@ -547,10 +498,17 @@
       const f = document.getElementById("filterPage").value;
       const list = f === "all" ? statsData.top_posts : statsData.top_posts.filter(p => p.page_id === f);
       box.innerHTML = list.map((p, i) => `
-        <div class="list-item">
-          <div>
-            <b>#${i+1} ${p.page_name}</b> <span class="badge ok">${p.score}đ</span>
-            <div class="muted">Reach: ${p.reach} · Like: ${p.likes} · Cmt: ${p.comments} · Share: ${p.shares}</div>
+        <div class="list-item" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div><b>#${i+1} ${p.page_name}</b> <span class="badge ok">${p.score}đ</span></div>
+            <div class="post-metrics-bar">
+              <span class="pill">Reach: <b>${p.reach ?? 0}</b></span>
+              <span class="pill">Clicks: <b>${p.clicks ?? 0}</b></span>
+              <span class="pill">ER: <b>${p.eng_rate ?? 0}%</b></span>
+              <span class="pill">Like: ${p.likes ?? 0}</span>
+              <span class="pill">Cmt: ${p.comments ?? 0}</span>
+              <span class="pill">Share: ${p.shares ?? 0}</span>
+            </div>
           </div>
           <a href="${p.url}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none">Xem</a>
         </div>
@@ -563,16 +521,12 @@
       if (!c.token) return;
       const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/posts_log.json?ref=${c.branch}`, { headers: headers() });
       if (!res.ok) return;
-      const data = await res.json();
-      logsData = JSON.parse(decodeB64(data.content));
+      logsData = JSON.parse(decodeB64((await res.json()).content));
       document.getElementById("kpiPosts").textContent = logsData.length;
       const recent = [...logsData].reverse().slice(0, 15);
       box.innerHTML = recent.map(p => `
         <div class="list-item">
-          <div style="min-width:0">
-            <b>${p.page_name}</b>
-            <div class="muted">${p.date} · ${p.hour}:00</div>
-          </div>
+          <div style="min-width:0"><b>${p.page_name}</b><div class="muted">${p.date} · ${p.hour}:00</div></div>
           <div class="row">
             <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${p.url}');toast('Đã copy link!','ok')">Copy</button>
             <a href="${p.url}" target="_blank" class="btn btn-orange btn-sm" style="text-decoration:none">Mở</a>
@@ -586,7 +540,6 @@
       toast("Đã làm mới toàn bộ dữ liệu!", "ok");
     }
 
-    // Init
     if (localStorage.getItem("fb_dark") === "1") { document.body.classList.add("dark"); document.getElementById("themeBtn").textContent = "☀️"; }
     const init = getCfg();
     document.getElementById("owner").value = init.owner;
