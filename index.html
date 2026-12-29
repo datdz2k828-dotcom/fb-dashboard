@@ -54,7 +54,6 @@
     .kpi .num { font-size: 20px; font-weight: 800; color: var(--orange); }
     .kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    /* Meta Suite Overview Cards */
     .meta-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .meta-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .meta-card .name { font-weight: 700; font-size: 13px; color: var(--blue); margin-bottom: 8px; }
@@ -156,6 +155,17 @@
         </h3>
         <div id="runsList" class="muted">Đang chờ kết nối GitHub...</div>
       </div>
+
+      <div class="card">
+        <h3>⏰ Khung giờ tự động hiện tại</h3>
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div style="font-weight:700;font-size:14px;">Đăng bài hằng ngày: <span id="homeScheduleLabel" style="color:var(--orange)">11:30 VN</span></div>
+            <div class="muted">Phân tích hiệu quả hằng ngày: 22:00 VN</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchTab(4)">Đổi giờ</button>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 1: ĐĂNG BÀI & MẪU CÂU -->
@@ -228,6 +238,16 @@
     <!-- TAB 4: CÀI ĐẶT -->
     <section id="tab4" class="hidden">
       <div class="card">
+        <h3>⏰ Cài đặt giờ đăng tự động (Giờ VN)</h3>
+        <p class="muted" style="margin:0 0 8px;">App sẽ tự động cập nhật lịch <code>cron</code> trong <code>auto_post.yml</code>.</p>
+        <label>Chọn giờ đăng hằng ngày</label>
+        <input id="postTime" type="time" value="11:30" />
+        <div style="height:10px"></div>
+        <button class="btn btn-orange" onclick="saveSchedule()">💾 Lưu giờ đăng mới</button>
+        <div id="scheduleInfo" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
         <h3>⚙️ Kết nối GitHub Actions</h3>
         <label>Repo Owner (Tên tài khoản)</label>
         <input id="owner" value="datdz2k828-dotcom" />
@@ -257,6 +277,8 @@
     let statsData = null;
     let logsData = [];
     let hourChartInstance = null;
+    let autoPostSha = "";
+    let autoPostRaw = "";
 
     const PROMPTS = [
       { title: "Kệ sắt V lỗ đa năng thực tế kho", text: "Realistic commercial photo of dark blue and gray slotted angle steel shelving (kệ sắt V lỗ đa năng) loaded neatly with cardboard boxes inside a bright 10x20m Vietnamese warehouse, clean concrete floor, natural daylight, sharp focus, no text, no watermark." },
@@ -285,9 +307,10 @@
         document.getElementById("tab" + i).classList.toggle("hidden", i !== idx);
         document.querySelectorAll(".nav-btn")[i].classList.toggle("active", i === idx);
       });
-      if (idx === 0) loadRuns();
+      if (idx === 0) { loadRuns(); loadSchedule(); }
       if (idx === 2) loadImages();
       if (idx === 3) { loadStats(); loadLogs(); }
+      if (idx === 4) loadSchedule();
     }
 
     function getCfg() {
@@ -535,8 +558,77 @@
       `).join("") || `<div class="muted">Chưa có bài đăng nào.</div>`;
     }
 
+    function vnToUtcCron(timeStr) {
+      const [hh, mm] = timeStr.split(":").map(Number);
+      const utcH = (hh - 7 + 24) % 24;
+      return `${mm} ${utcH} * * *`;
+    }
+
+    function utcCronToVn(cronStr) {
+      const parts = cronStr.trim().split(/\s+/);
+      if (parts.length < 2) return "11:30";
+      const mm = Number(parts[0]);
+      const utcH = Number(parts[1]);
+      if (isNaN(mm) || isNaN(utcH)) return "11:30";
+      const vnH = (utcH + 7) % 24;
+      return `${String(vnH).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+
+    async function loadSchedule() {
+      const c = getCfg();
+      if (!c.token) return;
+      const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/.github/workflows/auto_post.yml?ref=${c.branch}`, { headers: headers() });
+      if (!res.ok) return;
+      const data = await res.json();
+      autoPostSha = data.sha;
+      autoPostRaw = decodeB64(data.content);
+      const m = autoPostRaw.match(/cron:\s*["']([^"']+)["']/);
+      if (m) {
+        const vnTime = utcCronToVn(m[1]);
+        document.getElementById("postTime").value = vnTime;
+        document.getElementById("scheduleInfo").textContent = `Đang đặt: ${vnTime} giờ VN (cron UTC: "${m[1]}")`;
+        document.getElementById("homeScheduleLabel").textContent = `${vnTime} VN`;
+      }
+    }
+
+    async function saveSchedule() {
+      const c = getCfg();
+      if (!c.token) return toast("Vui lòng nhập GitHub Token ở trên!", "err");
+      if (!autoPostRaw) await loadSchedule();
+      if (!autoPostRaw) return toast("Không đọc được file auto_post.yml!", "err");
+
+      const vnTime = document.getElementById("postTime").value;
+      if (!vnTime) return toast("Hãy chọn một khung giờ hợp lệ!", "warn");
+      const newCron = vnToUtcCron(vnTime);
+      const updatedYml = autoPostRaw.replace(
+        /cron:\s*["'][^"']+["'](\s*#.*)?/,
+        `cron: "${newCron}" # ${vnTime} giờ Việt Nam`
+      );
+
+      const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/.github/workflows/auto_post.yml`, {
+        method: "PUT",
+        headers: { ...headers(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Update schedule to ${vnTime} VN from FB Auto Pro`,
+          content: encodeB64(updatedYml),
+          sha: autoPostSha,
+          branch: c.branch
+        })
+      });
+
+      if (res.ok) {
+        autoPostSha = (await res.json()).content.sha;
+        autoPostRaw = updatedYml;
+        document.getElementById("scheduleInfo").textContent = `Đang đặt: ${vnTime} giờ VN (cron UTC: "${newCron}")`;
+        document.getElementById("homeScheduleLabel").textContent = `${vnTime} VN`;
+        toast(`Đã đổi giờ đăng sang ${vnTime} mỗi ngày!`, "ok");
+      } else {
+        toast("Lỗi lưu lịch! Kiểm tra lại quyền workflow của Token.", "err");
+      }
+    }
+
     function refreshAll() {
-      loadRuns(); loadConfig(); loadImages(); loadStats(); loadLogs();
+      loadRuns(); loadConfig(); loadImages(); loadStats(); loadLogs(); loadSchedule();
       toast("Đã làm mới toàn bộ dữ liệu!", "ok");
     }
 
@@ -547,7 +639,7 @@
     document.getElementById("branch").value = init.branch;
     document.getElementById("token").value = init.token;
     renderPrompts();
-    if (init.token) { loadRuns(); loadConfig(); loadImages(); loadLogs(); }
+    if (init.token) { loadRuns(); loadConfig(); loadImages(); loadLogs(); loadSchedule(); }
   </script>
 </body>
 </html>
