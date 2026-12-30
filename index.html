@@ -245,9 +245,20 @@
         </h3>
         <div id="logsList" class="muted">Chưa có lịch sử bài đăng.</div>
       </div>
+
+      <div class="card">
+        <h3><span>👥 Danh sách nhóm Facebook hay share</span></h3>
+        <p class="muted" style="margin:0 0 8px;">Lưu sẵn các nhóm mục tiêu để bấm mở và dán link bài vừa copy.</p>
+        <div id="groupsList" class="muted">Chưa có nhóm nào được lưu.</div>
+        <div class="row" style="margin-top:10px;">
+          <input id="newGroupName" placeholder="Tên nhóm (VD: Hội giá kệ Hà Nội)" style="flex:1;min-width:140px;" />
+          <input id="newGroupUrl" placeholder="Link nhóm (https://facebook.com/groups/...)" style="flex:1.4;min-width:160px;" />
+          <button class="btn btn-orange btn-sm" onclick="addGroup()">＋ Lưu</button>
+        </div>
+      </div>
     </section>
 
-    <!-- TAB 4: TRỢ LÝ AI (CHATGPT THU NHỎ + GOOGLE SEARCH) -->
+    <!-- TAB 4: TRỢ LÝ AI -->
     <section id="tab4" class="hidden">
       <div class="card">
         <h3>
@@ -256,7 +267,7 @@
         </h3>
         <div class="row" style="justify-content:space-between;margin-bottom:8px;">
           <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" id="useSearch" checked style="width:auto;" />
+            <input type="checkbox" id="useSearch" style="width:auto;" />
             Bật tự tìm kiếm Google trực tiếp
           </label>
           <span class="badge ok" id="aiStatus">Sẵn sàng</span>
@@ -270,7 +281,7 @@
         </div>
 
         <div id="chatBox" class="chat-box">
-          <div class="msg ai">Xin chào! Tôi là trợ lý AI của hệ thống <b>FB Auto Pro</b>. Bạn có thể hỏi bất kỳ điều gì (từ phân tích số liệu 4 Fanpage, viết bài bán kệ sắt, đến tra cứu thông tin mới nhất trên Google).</div>
+          <div class="msg ai">Xin chào! Tôi là trợ lý AI của hệ thống <b>FB Auto Pro</b>. Bạn có thể hỏi bất kỳ điều gì (phân tích số liệu 4 Fanpage, viết bài bán kệ sắt, tư vấn chốt đơn hoặc bật tìm kiếm Google để tra cứu).</div>
         </div>
 
         <div class="chat-input-row">
@@ -303,7 +314,7 @@
         <label>GitHub Personal Access Token (PAT)</label>
         <input id="token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxx" />
         <label>Gemini API Key (Dùng cho tab Trợ lý AI — chỉ lưu trên máy bạn)</label>
-        <input id="geminiKey" type="password" placeholder="AIzaSy..." />
+        <input id="geminiKey" type="password" placeholder="AIzaSy... / AQ..." />
         <div style="height:10px"></div>
         <button class="btn btn-blue" onclick="saveSettings()">Lưu kết nối & Đồng bộ ngay</button>
       </div>
@@ -358,7 +369,7 @@
       });
       if (idx === 0) { loadRuns(); loadSchedule(); }
       if (idx === 2) loadImages();
-      if (idx === 3) { loadStats(); loadLogs(); }
+      if (idx === 3) { loadStats(); loadLogs(); renderGroups(); }
       if (idx === 5) loadSchedule();
     }
 
@@ -609,6 +620,49 @@
       `).join("") || `<div class="muted">Chưa có bài đăng nào.</div>`;
     }
 
+    /* DANH SÁCH NHÓM FACEBOOK HAY SHARE */
+    function getGroups() {
+      try { return JSON.parse(localStorage.getItem("fb_share_groups") || "[]"); }
+      catch { return []; }
+    }
+    function renderGroups() {
+      const box = document.getElementById("groupsList");
+      if (!box) return;
+      const list = getGroups();
+      if (!list.length) {
+        box.innerHTML = `<div class="muted">Chưa có nhóm nào. Hãy thêm tên và link nhóm ở dưới.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((g, i) => `
+        <div class="list-item">
+          <div style="min-width:0;flex:1;"><b>${g.name}</b></div>
+          <div class="row">
+            <a href="${g.url}" target="_blank" class="btn btn-blue btn-sm" style="text-decoration:none;">Mở nhóm</a>
+            <button class="btn btn-outline btn-sm" onclick="removeGroup(${i})">Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    function addGroup() {
+      const name = document.getElementById("newGroupName").value.trim();
+      const url = document.getElementById("newGroupUrl").value.trim();
+      if (!name || !url) return toast("Nhập đủ tên nhóm và link nhóm!", "warn");
+      const list = getGroups();
+      list.push({ name, url: url.startsWith("http") ? url : "https://" + url });
+      localStorage.setItem("fb_share_groups", JSON.stringify(list));
+      document.getElementById("newGroupName").value = "";
+      document.getElementById("newGroupUrl").value = "";
+      renderGroups();
+      toast("Đã lưu nhóm vào danh sách!", "ok");
+    }
+    function removeGroup(idx) {
+      const list = getGroups();
+      list.splice(idx, 1);
+      localStorage.setItem("fb_share_groups", JSON.stringify(list));
+      renderGroups();
+    }
+
+    /* CÀI ĐẶT GIỜ ĐĂNG */
     function vnToUtcCron(timeStr) {
       const [hh, mm] = timeStr.split(":").map(Number);
       const utcH = (hh - 7 + 24) % 24;
@@ -743,7 +797,7 @@
     }
 
     function refreshAll() {
-      loadRuns(); loadConfig(); loadImages(); loadStats(); loadLogs(); loadSchedule();
+      loadRuns(); loadConfig(); loadImages(); loadStats(); loadLogs(); loadSchedule(); renderGroups();
       toast("Đã làm mới toàn bộ dữ liệu!", "ok");
     }
 
@@ -755,6 +809,7 @@
     document.getElementById("token").value = init.token;
     document.getElementById("geminiKey").value = init.geminiKey;
     renderPrompts();
+    renderGroups();
     if (init.token) { loadRuns(); loadConfig(); loadImages(); loadLogs(); loadSchedule(); }
   </script>
 </body>
